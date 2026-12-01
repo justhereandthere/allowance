@@ -933,3 +933,22 @@ select.input {
 .mine-item:hover {
   transform: translateY(-2px);
 }
+
+/* cover (1600×900) */
+.cover {
+  width: 1600px;
+  height: 900px;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 56px;
+  align-items: center;
+  padding: 70px 90px;
+  overflow: hidden;
+}
+.cover-l {
+  display: grid;
+  gap: 34px;
+}
+.cover-r {
+  transform: rotate(-2deg) scale(1.08);
+}
