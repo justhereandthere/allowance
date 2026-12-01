@@ -374,4 +374,82 @@ contract AllowanceVaultTest is Test {
         sig[i] = bytes1(uint8(sig[i]) ^ uint8(1 << (bit % 8)));
         eq(vault.checkPay(p, sig), AllowanceVault.Refusal.BadSignature);
     }
+
+    // ---------------------------------------------------------------- periods and lifecycle edges
+
+    function giveFor(AllowanceVault.Period period, uint128 funds, uint128 limit) internal returns (uint256 id) {
+        vm.deal(address(vault), address(vault).balance + funds);
+        AllowanceVault.OpenRequest memory r = AllowanceVault.OpenRequest(parent, kid, limit, 0, period, anyone(), nonce(), soon());
+        bytes memory sig = sign(PARENT, vault.openMessage(r));
+        vm.prank(relayer);
+        id = vault.open(r, sig, funds, keccak256(abi.encode("fund-p", nonces)));
+    }
+
+    function test_ADailyLimitResetsEveryDay() public {
+        uint256 id = giveFor(AllowanceVault.Period.Day, 10 * QOR, 2 * QOR);
+        spend(id, shop, 2 * QOR);
+        eq(refusalOf(id, shop, 1e12), AllowanceVault.Refusal.OverLimit);
+        vm.warp(block.timestamp + 1 days);
+        spend(id, shop, 2 * QOR);
+    }
+
+    function test_AMonthlyLimitLastsThirtyDays() public {
+        uint256 id = giveFor(AllowanceVault.Period.Month, 10 * QOR, 3 * QOR);
+        spend(id, shop, 3 * QOR);
+        vm.warp(block.timestamp + 29 days);
+        eq(refusalOf(id, shop, QOR), AllowanceVault.Refusal.OverLimit);
+        vm.warp(block.timestamp + 1 days);
+        spend(id, shop, QOR);
+    }
+
+    function test_TheTextNamesThePeriod() public {
+        AllowanceVault.OpenRequest memory r = openReq(QOR, 0, anyone());
+        r.period = AllowanceVault.Period.Day;
+        assertTrue(vm.contains(vault.openMessage(r), "1 QOR a day, to anyone."));
+        r.period = AllowanceVault.Period.Month;
+        assertTrue(vm.contains(vault.openMessage(r), "1 QOR a month, to anyone."));
+    }
+
+    function test_ANewRuleStartsAFreshPeriod() public {
+        uint256 id = give(50 * QOR, 5 * QOR, 0, anyone());
+        spend(id, shop, 5 * QOR);
+        (AllowanceVault.ChangeRequest memory c, bytes memory sig) = change(id, 5 * QOR, 0, anyone(), false, PARENT);
+        vm.prank(relayer);
+        vault.change(c, sig);
+        assertEq(vault.spentThisPeriod(id), 0);
+        spend(id, shop, 5 * QOR);
+    }
+
+    function test_AClosedAllowanceCannotBeToppedUpOrClosedTwice() public {
+        uint256 id = give(5 * QOR, 5 * QOR, 0, anyone());
+        AllowanceVault.CloseRequest memory c = AllowanceVault.CloseRequest(id, nonce(), soon());
+        bytes memory sig = sign(PARENT, vault.closeMessage(c));
+        vm.prank(relayer);
+        vault.close(c, sig);
+        vm.deal(address(vault), address(vault).balance + QOR);
+        vm.prank(relayer);
+        vm.expectRevert(abi.encodeWithSelector(AllowanceVault.Refused.selector, AllowanceVault.Refusal.NoAllowance));
+        vault.topUp(id, QOR, keccak256("late top-up"));
+        AllowanceVault.CloseRequest memory again = AllowanceVault.CloseRequest(id, nonce(), soon());
+        eq(vault.checkClose(again, sign(PARENT, vault.closeMessage(again))), AllowanceVault.Refusal.NoAllowance);
+    }
+
+    function test_PaymentsListInOrderWithTimes() public {
+        uint256 id = give(20 * QOR, 10 * QOR, 0, anyone());
+        spend(id, shop, QOR);
+        vm.warp(block.timestamp + 60);
+        spend(id, cafe, 2 * QOR);
+        AllowanceVault.Payment[] memory ps = vault.paymentsOf(id, 0, 10);
+        assertEq(ps.length, 2);
+        assertEq(ps[1].to, cafe);
+        assertEq(ps[1].amount, 2 * QOR);
+        assertEq(ps[1].at, ps[0].at + 60);
+        assertEq(vault.paymentsOf(id, 5, 10).length, 0);
+    }
+
+    function test_AvailableTellsWhenThePeriodEnds() public {
+        uint256 id = give(20 * QOR, 10 * QOR, 0, anyone());
+        (, uint64 resetsAt) = vault.available(id);
+        assertEq(resetsAt, block.timestamp + 7 days);
+    }
 }

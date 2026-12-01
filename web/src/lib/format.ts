@@ -33,9 +33,10 @@ export const ago = (unix: number, now = Date.now() / 1000) => {
 /** "in 3 days", "in 5 hours", "in 12 minutes". */
 export const until = (unix: number, now = Date.now() / 1000) => {
   const s = Math.max(0, Math.floor(unix - now));
-  if (s >= 86400) return `in ${Math.round(s / 86400)} day${Math.round(s / 86400) === 1 ? "" : "s"}`;
-  if (s >= 3600) return `in ${Math.round(s / 3600)} hour${Math.round(s / 3600) === 1 ? "" : "s"}`;
-  return `in ${Math.max(1, Math.round(s / 60))} minute${Math.round(s / 60) === 1 ? "" : "s"}`;
+  const say = (n: number, unit: string) => `in ${n} ${unit}${n === 1 ? "" : "s"}`;
+  if (s >= 86400) return say(Math.round(s / 86400), "day");
+  if (s >= 3600) return say(Math.round(s / 3600), "hour");
+  return say(Math.max(1, Math.round(s / 60)), "minute");
 };
 
 export const date = (unix: number) =>
