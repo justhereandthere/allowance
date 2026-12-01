@@ -12,7 +12,7 @@ an **ML-DSA-87** signature the vault checks itself with `pqcVerify`. A stolen cl
 - **Live:** https://allowance-qore.vercel.app
 - **Try it in a minute:** https://allowance-qore.vercel.app/try gives you a small demo allowance to spend
 - **Guide for judges:** [docs/TRY_IT.md](docs/TRY_IT.md)
-- **Demo video (2:06):** [docs/allowance-demo.mp4](docs/allowance-demo.mp4)
+- **Demo video (2:06):** [on X](https://x.com/mcgrodeth/status/2127750366179561588) · [download](docs/allowance-demo.mp4)
 - Built for [Build Before Q-Day](https://build.qorechain.io), Quantum Pass track: [project page](https://build.qorechain.io/p/allowance). MIT licence.
 
 ![Allowance](docs/cover.png)

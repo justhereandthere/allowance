@@ -55,3 +55,6 @@ export const REFUSALS = [
   { code: "FundAlreadyUsed", title: "That transfer was already counted", detail: "Each transfer funds an allowance once." },
   { code: "NotFunded", title: "The money has not arrived", detail: "The vault has not received that much QOR yet." },
 ] as const;
+
+/** The 2:06 demo, as posted on X. */
+export const DEMO_VIDEO = "https://x.com/mcgrodeth/status/2127750366179561588";

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { QOR } from "../lib/chain.js";
+import { DEMO_VIDEO, QOR } from "../lib/chain.js";
 import { qor } from "../lib/format.js";
 import { count, totalHeld } from "../lib/read.js";
 import { Passbook, type PassbookData } from "../ui/Passbook.js";
@@ -59,6 +59,9 @@ export function Landing({ notFound = false }: { notFound?: boolean }) {
             </a>
             <a className="btn" href="/try">
               Try one now
+            </a>
+            <a className="btn quiet" href={DEMO_VIDEO} target="_blank" rel="noreferrer">
+              Watch the 2-minute demo
             </a>
           </div>
           <p className="small muted" style={{ margin: 0 }}>
