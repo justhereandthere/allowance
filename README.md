@@ -72,7 +72,8 @@ Vault: 0x724a3d08647c2f623c4ed1187c5773ca2e5b2cdf
 | Crediting QOR the vault never received, or one transfer twice | `NotFunded`, `FundAlreadyUsed` |
 
 The page warns before anyone signs (`ruleAllows`, a free call); if someone signs anyway, the vault refuses
-on chain and the ledger shows the attempt stamped **REFUSED**.
+with the same check (`checkPay`, run against the deployed vault) before anything is submitted, so nothing is
+written, and the ledger stamps the attempt **REFUSED** for that session.
 
 ## Quantum Pass requirements → evidence
 
@@ -102,6 +103,9 @@ on chain and the ledger shows the attempt stamped **REFUSED**.
 | Test owner and spender | `qor1drjmey88nldc5zztyqtpq3unncgsf9gdc40345` |
 
 ## Security in short
+
+An independent AI security review, with what was fixed and what remains, is in
+[docs/AI_SECURITY_REVIEW.md](docs/AI_SECURITY_REVIEW.md).
 
 The full model is in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 

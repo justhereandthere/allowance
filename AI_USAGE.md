@@ -11,10 +11,10 @@ and what the agent could not do.
 |---|---|
 | Agent | Claude Code, Claude Opus 5.5, with shell, file, browser (AppleScript into Chrome) and screen access |
 | Human | Chose the idea, set the bar ("crazy standard", no AI-slop design, more than 100 tests), approved every QoreX signature and transfer |
-| Time | Built and shipped on 30 November and 1 December 2026 |
+| Time | Built and shipped on 1 December 2026; reviewed and hardened the same day |
 | Code | About 4,700 lines (Solidity, TypeScript, CSS), excluding the generated ABI and libraries |
 | Tests | 139: 35 Foundry tests (every signature real ML-DSA-87, one fuzzed) and 104 vitest tests |
-| On chain | The agent deployed the vault, made and funded the relayer and demo owner, opened and paid allowances, and recorded refusals on chain |
+| On chain | The agent deployed the vault, made and funded the relayer and demo owner, opened and paid allowances, and showed the vault refusing payments its rule forbids |
 | Commits | Every commit is authored by the human's account; commits the agent wrote carry a `Co-Authored-By: Claude` line |
 
 ## Who did what
@@ -44,9 +44,10 @@ and what the agent could not do.
 5. **Tests with real cryptography.** The `pqcVerify` stand-in runs real FIPS 204 ML-DSA-87 through
    `vm.ffi`. The web suite tests every refusal path and checks that the page's list of refusals matches the
    Solidity enum one for one, so the two cannot drift.
-6. **Warn before signing, refuse on chain anyway.** The page asks the vault's free `ruleAllows` before
-   anyone signs. If someone signs anyway, the vault refuses on chain and the ledger stamps it **REFUSED**:
-   the agent made a 0.6 QOR payment that the vault refused with `OverPaymentCap`, on chain.
+6. **Warn before signing, refuse anyway.** The page asks the vault's free `ruleAllows` before
+   anyone signs. If someone signs anyway, the server runs the vault's own `checkPay` against the deployed
+   contract, which refuses it before anything is written, and the ledger stamps it **REFUSED**. The agent
+   signed a 0.6 QOR payment that the vault refused this way with `OverPaymentCap`.
 7. **End to end on testnet, through the real wallet.** The agent drove QoreX in Chrome: a demo allowance
    opened by the demo owner's ML-DSA-87 signature, a 0.3 QOR payment signed in QoreX, the refused 0.6 QOR
    payment, and an allowance opened from the Give page and funded with a hybrid-signed transfer from the
@@ -61,6 +62,22 @@ and what the agent could not do.
   detected those frames by brightness and composited the cropped popup over a still of the page.
 - **Captions:** HTML rendered by headless Chrome to transparent PNGs, overlaid per scene.
 - **Music:** original, synthesized by the agent in Python (numpy), loudness-normalized to −23 LUFS.
+
+## The AI as an independent security reviewer
+
+On the last day the building agent did not grade its own work. It started a separate reviewer agent with
+read-only access, the code and the docs, and none of the builder's conclusions. The reviewer was asked for
+findings tied to a `file:line` with a concrete attack, and for at least eight attacks the code already stops.
+
+The reviewer reported no way to take QOR held in an allowance, plus 3 Medium, 3 Low and 2 Info findings. The agent reproduced each one, fixed the error leak, corrected a false claim in its own docs (refused payments are dry-run refusals, not on-chain ones), and documented the limits of the deployed vault that would need a redeploy (a freeze resets the period; a failed open strands its funding).
+
+The full report, finding by finding, is [docs/AI_SECURITY_REVIEW.md](docs/AI_SECURITY_REVIEW.md). The loop has three steps:
+
+1. An independent AI review.
+2. The building agent reproduces each finding in the code.
+3. A fix with a test, or a documented limit, then deploy and a production smoke test.
+
+That loop is how AI was used on correctness, not only on speed.
 
 ## Bugs the agent caught
 

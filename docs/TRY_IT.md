@@ -10,7 +10,8 @@ Everything runs on the QoreChain **diana testnet** with test QOR.
    most 0.5 QOR a payment, to anyone.
 4. On your allowance page, pay **0.3 QOR** to any `qor1` address: one message in QoreX, then **PAID**.
 5. Now try **0.6 QOR**. The page warns that the vault would refuse it; press **Try anyway** and the vault
-   refuses it on chain with `OverPaymentCap`, stamped **REFUSED** in the ledger.
+   refuses it with `OverPaymentCap` (its `checkPay`, run against the deployed vault, so nothing is
+   written), stamped **REFUSED** in the ledger.
 6. Pay 0.5 and 0.3 more: the second goes over the week's 1 QOR and is refused with `OverLimit`.
 
 To be the owner instead, use **Give an allowance**: write a rule, sign it, send the QOR from QoreX (a
