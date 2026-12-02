@@ -31,6 +31,13 @@ when the spender signs for it, or back to the owner when the owner closes it.**
 
 ## Known limits
 
+- Any rule change, a freeze included, starts a new period: freezing and unfreezing resets what was spent this
+  period. A v2 keeps the counters when limit and period are unchanged (AI review F-2).
+- A funding transfer whose `open` fails (an expired request, say) stays unallocated in the vault until the
+  relayer credits it back to its sender; the vault has no refund function (F-1).
+- A signed but unused request stays valid until its expiry, at most an hour (F-5).
+- No per-IP rate limit on the API; on testnet a flood costs test QOR only (F-3).
+
 - Testnet only: `pqcVerify` and `pqcKeyStatus` are not active on mainnet yet.
 - A refused payment is not stored on chain (a revert stores nothing); the page shows refusals from the current session.
 - Payments go to EVM addresses; a native-only recipient receives them as an ordinary balance.
