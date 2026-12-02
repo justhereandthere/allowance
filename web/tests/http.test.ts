@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { Refusal, guarded } from "../server/http.js";
-import { stepStream } from "../server/stream.js";
 
 describe("errors", () => {
   it("a refusal is shown as it is", async () => {
